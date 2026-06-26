@@ -1,0 +1,100 @@
+{
+  "success": true,
+  "id": 0,
+  "start_row": 0,
+  "num_rows": 7,
+  "total_rows": 7,
+  "msg": [
+    {
+      "section_data_set_id": 180296424,
+      "structure_id": 997,
+      "hemisphere_id": 3,
+      "is_injection": false,
+      "normalized_projection_volume": 15.9856721254181,
+      "projection_density": 0.0234275852443259,
+      "structure": {
+        "id": 997,
+        "acronym": "root",
+        "name": "root"
+      }
+    },
+    {
+      "section_data_set_id": 180296424,
+      "structure_id": 8,
+      "hemisphere_id": 3,
+      "is_injection": false,
+      "normalized_projection_volume": 14.1886933768968,
+      "projection_density": 0.0234101041371699,
+      "structure": {
+        "id": 8,
+        "acronym": "grey",
+        "name": "Basic cell groups and regions"
+      }
+    },
+    {
+      "section_data_set_id": 180296424,
+      "structure_id": 385,
+      "hemisphere_id": 3,
+      "is_injection": false,
+      "normalized_projection_volume": 2.8564635709544,
+      "projection_density": 0.313954078902812,
+      "structure": {
+        "id": 385,
+        "acronym": "VISp",
+        "name": "Primary visual area"
+      }
+    },
+    {
+      "section_data_set_id": 180296424,
+      "structure_id": 672,
+      "hemisphere_id": 3,
+      "is_injection": false,
+      "normalized_projection_volume": 1.23551694142261,
+      "projection_density": 0.0350599164702865,
+      "structure": {
+        "id": 672,
+        "acronym": "CP",
+        "name": "Caudoputamen"
+      }
+    },
+    {
+      "section_data_set_id": 180296424,
+      "structure_id": 312782628,
+      "hemisphere_id": 3,
+      "is_injection": false,
+      "normalized_projection_volume": 0.800843618662017,
+      "projection_density": 0.468293212548902,
+      "structure": {
+        "id": 312782628,
+        "acronym": "VISpor",
+        "name": "Postrhinal area"
+      }
+    },
+    {
+      "section_data_set_id": 180296424,
+      "structure_id": 409,
+      "hemisphere_id": 3,
+      "is_injection": false,
+      "normalized_projection_volume": 0.712232086591992,
+      "projection_density": 0.532626198296873,
+      "structure": {
+        "id": 409,
+        "acronym": "VISl",
+        "name": "Lateral visual area"
+      }
+    },
+    {
+      "section_data_set_id": 180296424,
+      "structure_id": 879,
+      "hemisphere_id": 3,
+      "is_injection": false,
+      "normalized_projection_volume": 0.493942549152181,
+      "projection_density": 0.0959869000510645,
+      "structure": {
+        "id": 879,
+        "acronym": "RSPd",
+        "name": "Retrosplenial area, dorsal part"
+      }
+    }
+  ]
+}

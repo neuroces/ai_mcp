@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "id": 0,
+  "start_row": 0,
+  "num_rows": 2,
+  "msg": [
+    {
+      "id": 180296424,
+      "structure-id": 385,
+      "structure-abbrev": "VISp",
+      "injection-volume": 0.814006032
+    },
+    {
+      "id": 114008926,
+      "structure-id": 385,
+      "structure-abbrev": "VISp",
+      "injection-volume": 0.1585755934
+    }
+  ]
+}

@@ -211,3 +211,44 @@ class RMAClient:
         if max_rows is not None:
             return rows[:max_rows]
         return rows
+
+    @staticmethod
+    def _is_transient_service_error(message: object) -> bool:
+        text = str(message).lower()
+        return (
+            "informatics service request failed" in text
+            or "failed on parsing response" in text
+        )
+
+    def query_service(
+        self, service_name: str, params: str = "", *, num_rows: int | None = None
+    ) -> list[dict]:
+        """Run a ``service::`` query and return its rows.
+
+        Service endpoints use a different option syntax (parameters live inside the
+        service brackets, not in an ``rma::options`` stage) and their envelopes omit
+        ``total_rows`` and ignore pagination, so a single request returns all rows.
+        Some services reject large ``num_rows`` values, so it is omitted by default.
+
+        The mouse-connectivity service intermittently returns a transient
+        ``success: false`` parse error, so this method retries those.
+
+        Args:
+            service_name: e.g. ``"mouse_connectivity_injection_structure"``.
+            params: Bracketed parameter string, e.g. ``"[injection_structures$eq385]"``.
+            num_rows: Optional explicit row cap; omitted by default.
+        """
+        criteria = f"service::{service_name}{params}"
+        if num_rows is not None:
+            criteria += f"[num_rows$eq{num_rows}]"
+
+        for attempt in range(self.max_retries + 1):
+            envelope = self._get(criteria)
+            if isinstance(envelope, dict) and envelope.get("success"):
+                return envelope.get("msg") or []
+            message = envelope.get("msg") if isinstance(envelope, dict) else envelope
+            if attempt < self.max_retries and self._is_transient_service_error(message):
+                time.sleep(0.5 * (2**attempt))
+                continue
+            raise RMAError(f"Service query unsuccessful: {message}")
+        raise RMAError("Service query failed after retries.")

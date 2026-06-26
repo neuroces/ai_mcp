@@ -107,3 +107,93 @@ class GeneExpressionResult(BaseModel):
     notes: list[str] = Field(
         default_factory=list, description="Caveats, e.g. how the experiment was chosen."
     )
+
+
+class TargetProjection(BaseModel):
+    """Projection strength from an injection site into a single target structure."""
+
+    structure: str = Field(description="Full target structure name.")
+    acronym: str
+    structure_id: int
+    normalized_projection_volume: float | None = Field(
+        default=None,
+        description="Projection volume normalized by injection volume, averaged "
+        "across experiments.",
+    )
+    projection_density: float | None = Field(
+        default=None,
+        description="Fraction of target voxels containing projection signal, "
+        "averaged across experiments.",
+    )
+    experiment_count: int = Field(
+        description="Number of experiments contributing to this target's averages."
+    )
+
+
+class ConnectivityResult(BaseModel):
+    """Ranked anterograde-projection result returned by ``search_connectivity``."""
+
+    injection_structure: StructureRef
+    hemisphere: str
+    primary_only: bool
+    experiments_used: list[int] = Field(
+        description="Source experiment (SectionDataSet) IDs the metrics were averaged over."
+    )
+    experiments_available: int = Field(
+        description="Total injection experiments found for this structure."
+    )
+    top_targets: list[TargetProjection] = Field(
+        description="Target structures ranked by normalized projection volume (descending)."
+    )
+    viewer_url: str | None = Field(
+        default=None, description="Allen Mouse Connectivity viewer link for the injection."
+    )
+    notes: list[str] = Field(
+        default_factory=list, description="Caveats, e.g. experiment selection and filtering."
+    )
+
+
+class TaxonomyNode(BaseModel):
+    """A node in the ABC Atlas transcriptomic cell-type hierarchy."""
+
+    id: str = Field(description="Stable annotation-term label, e.g. 'CS20230722_SUBC_001'.")
+    name: str
+    level: str = Field(description="class | subclass | supertype | cluster.")
+    ccn_id: str | None = Field(
+        default=None, description="CCN taxonomy term-set id, e.g. 'CCN20230722_SUBC'."
+    )
+    parent: str | None = Field(default=None, description="Parent node name.")
+    parent_id: str | None = Field(default=None, description="Parent node label.")
+    children: list[str] = Field(
+        default_factory=list, description="Names of child nodes (truncated for large sets)."
+    )
+    n_children: int = 0
+    number_of_cells: int | None = None
+    number_of_clusters: int | None = None
+    neurotransmitters: list[str] = Field(
+        default_factory=list,
+        description="Neurotransmitter identities aggregated over this node's clusters.",
+    )
+    color_hex_triplet: str | None = None
+    marker_genes: list[str] = Field(
+        default_factory=list,
+        description="Marker genes (not provided by the ABC WMB taxonomy metadata; empty in v1).",
+    )
+
+
+class CellTypeTaxonomyResult(BaseModel):
+    """Result returned by ``get_cell_type_taxonomy``."""
+
+    level: str
+    taxonomy_ccn_id: str = Field(
+        description="Top-level taxonomy id (whole mouse brain: 'CCN20230722')."
+    )
+    total_matching: int = Field(description="Total nodes matching the filters.")
+    returned: int = Field(description="Number of nodes returned (after the limit).")
+    filters: dict[str, str] = Field(
+        default_factory=dict, description="The region/neurotransmitter filters applied."
+    )
+    nodes: list[TaxonomyNode] = Field(
+        description="Matching nodes, ranked by cell count (descending)."
+    )
+    notes: list[str] = Field(default_factory=list, description="Caveats and guidance.")

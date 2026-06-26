@@ -10,7 +10,13 @@ from __future__ import annotations
 from mcp.server.fastmcp import FastMCP
 
 from allen_mcp import __version__
-from allen_mcp.models import GeneExpressionResult
+from allen_mcp.models import (
+    CellTypeTaxonomyResult,
+    ConnectivityResult,
+    GeneExpressionResult,
+)
+from allen_mcp.tools.cell_types import get_cell_type_taxonomy as _get_cell_type_taxonomy
+from allen_mcp.tools.connectivity import search_connectivity as _search_connectivity
 from allen_mcp.tools.gene_expression import query_gene_expression as _query_gene_expression
 
 mcp = FastMCP("allen-brain-mcp")
@@ -30,8 +36,12 @@ def server_info() -> dict[str, object]:
             "MCP server exposing Allen Institute for Brain Science data APIs "
             "as LLM-callable tools."
         ),
-        "tools": ["query_gene_expression"],
-        "planned_tools": ["get_cell_type_taxonomy", "search_connectivity"],
+        "tools": [
+            "query_gene_expression",
+            "search_connectivity",
+            "get_cell_type_taxonomy",
+        ],
+        "planned_tools": [],
     }
 
 
@@ -60,6 +70,63 @@ def query_gene_expression(
         species=species,
         top_n=top_n,
         structures=structures,
+    )
+
+
+@mcp.tool()
+def search_connectivity(
+    injection_structure: str,
+    top_n: int = 20,
+    hemisphere: str = "both",
+    primary_only: bool = True,
+) -> ConnectivityResult:
+    """Find the structures an injection site projects to most strongly.
+
+    Uses Allen Mouse Connectivity anterograde tracer data: resolves the injection
+    structure, selects the strongest injection experiments, and ranks downstream
+    target structures by mean normalized projection volume.
+
+    Args:
+        injection_structure: Structure name/acronym injected, e.g. "VISp".
+        top_n: Number of top target structures to return.
+        hemisphere: "left", "right", or "both" (the bilateral summary).
+        primary_only: Restrict to experiments whose primary injection structure is
+            the requested one.
+    """
+    return _search_connectivity(
+        injection_structure=injection_structure,
+        top_n=top_n,
+        hemisphere=hemisphere,
+        primary_only=primary_only,
+    )
+
+
+@mcp.tool()
+def get_cell_type_taxonomy(
+    region: str | None = None,
+    level: str = "subclass",
+    neurotransmitter: str | None = None,
+    limit: int = 50,
+) -> CellTypeTaxonomyResult:
+    """Browse the ABC Atlas transcriptomic cell-type hierarchy for the mouse brain.
+
+    Returns nodes of the whole-mouse-brain class → subclass → supertype → cluster
+    taxonomy with parent/child links, CCN ids, cell counts, and neurotransmitter
+    identities. Requires the optional 'taxonomy' extra; the first call downloads
+    light annotation CSVs from the ABC Atlas S3 bucket.
+
+    Args:
+        region: Best-effort region filter matched against region tokens embedded in
+            cell-type names (the taxonomy is not spatially indexed).
+        level: Hierarchy level: class | subclass | supertype | cluster.
+        neurotransmitter: Optional neurotransmitter filter, e.g. "GABA", "Glut".
+        limit: Maximum number of nodes to return (ranked by cell count).
+    """
+    return _get_cell_type_taxonomy(
+        region=region,
+        level=level,
+        neurotransmitter=neurotransmitter,
+        limit=limit,
     )
 
 
