@@ -62,7 +62,7 @@ def test_returns_gene_metadata(gene_api) -> None:
 def test_ranks_structures_by_energy(gene_api) -> None:
     _, client, resolver = gene_api
     result = query_gene_expression("Gabra1", top_n=5, client=client, resolver=resolver)
-    energies = [s.expression_energy for s in result.top_structures]
+    energies = [s.expression_energy or 0.0 for s in result.top_structures]
     assert energies == sorted(energies, reverse=True)
     assert result.top_structures[0].acronym == "PTLp4"
 

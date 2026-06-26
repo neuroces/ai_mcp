@@ -62,7 +62,7 @@ def test_resolves_injection_structure(conn_api) -> None:
 def test_ranks_targets_by_projection_volume(conn_api) -> None:
     _, client, resolver = conn_api
     result = search_connectivity("VISp", top_n=10, client=client, resolver=resolver)
-    npvs = [t.normalized_projection_volume for t in result.top_targets]
+    npvs = [t.normalized_projection_volume or 0.0 for t in result.top_targets]
     assert npvs == sorted(npvs, reverse=True)
     assert result.top_targets[0].acronym == "CP"
 
