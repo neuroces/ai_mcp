@@ -1,0 +1,16 @@
+{
+    "success": true,
+    "id": 0,
+    "start_row": 0,
+    "num_rows": 1,
+    "total_rows": 1,
+    "msg": [
+        {
+            "acronym": "Gabra1",
+            "entrez_id": 14394,
+            "id": 14170,
+            "name": "gamma-aminobutyric acid (GABA) A receptor, subunit alpha 1",
+            "organism_id": 2
+        }
+    ]
+}

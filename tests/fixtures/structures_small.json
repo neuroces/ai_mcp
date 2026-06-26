@@ -1,0 +1,81 @@
+{
+  "success": true,
+  "id": 0,
+  "start_row": 0,
+  "num_rows": 6,
+  "total_rows": 6,
+  "msg": [
+    {
+      "id": 997,
+      "acronym": "root",
+      "name": "root",
+      "graph_id": 1,
+      "graph_order": 0,
+      "parent_structure_id": null,
+      "structure_id_path": "/997/",
+      "depth": 0,
+      "st_level": 0,
+      "color_hex_triplet": "FFFFFF"
+    },
+    {
+      "id": 8,
+      "acronym": "grey",
+      "name": "Basic cell groups and regions",
+      "graph_id": 1,
+      "graph_order": 5,
+      "parent_structure_id": 997,
+      "structure_id_path": "/997/8/",
+      "depth": 1,
+      "st_level": 1,
+      "color_hex_triplet": "BFDAE3"
+    },
+    {
+      "id": 669,
+      "acronym": "VIS",
+      "name": "Visual areas",
+      "graph_id": 1,
+      "graph_order": 180,
+      "parent_structure_id": 8,
+      "structure_id_path": "/997/8/567/688/695/315/669/",
+      "depth": 6,
+      "st_level": 7,
+      "color_hex_triplet": "08858C"
+    },
+    {
+      "id": 385,
+      "acronym": "VISp",
+      "name": "Primary visual area",
+      "graph_id": 1,
+      "graph_order": 185,
+      "parent_structure_id": 669,
+      "structure_id_path": "/997/8/567/688/695/315/669/385/",
+      "depth": 7,
+      "st_level": 8,
+      "color_hex_triplet": "08858C"
+    },
+    {
+      "id": 1089,
+      "acronym": "HPF",
+      "name": "Hippocampal formation",
+      "graph_id": 1,
+      "graph_order": 450,
+      "parent_structure_id": 8,
+      "structure_id_path": "/997/8/567/688/1089/",
+      "depth": 4,
+      "st_level": 5,
+      "color_hex_triplet": "7ED04B"
+    },
+    {
+      "id": 1080,
+      "acronym": "HIP",
+      "name": "Hippocampal region",
+      "graph_id": 1,
+      "graph_order": 454,
+      "parent_structure_id": 1089,
+      "structure_id_path": "/997/8/567/688/1089/1080/",
+      "depth": 5,
+      "st_level": 6,
+      "color_hex_triplet": "7ED04B"
+    }
+  ]
+}
