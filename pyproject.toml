@@ -1,0 +1,75 @@
+[project]
+name = "allen-brain-mcp"
+version = "0.1.0"
+description = "An MCP server exposing the Allen Institute for Brain Science data APIs as LLM-callable tools."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Cesar Echavarria" }]
+keywords = ["mcp", "allen-brain", "neuroscience", "llm", "claude"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "mcp>=1.2.0",
+    "httpx>=0.27",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+# Isolated so gene-expression and connectivity tools stay dependency-light.
+# abc_atlas_access is not published to PyPI; install it from the Allen Institute repo.
+taxonomy = [
+    "abc_atlas_access @ git+https://github.com/AllenInstitute/abc_atlas_access.git",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "respx>=0.21",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+]
+
+[project.scripts]
+allen-brain-mcp = "allen_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/cechava/allen-brain-mcp"
+Repository = "https://github.com/cechava/allen-brain-mcp"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/allen_mcp"]
+
+[tool.hatch.metadata]
+# Required because the optional `taxonomy` extra uses a git direct reference.
+allow-direct-references = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "live: tests that hit the real Allen Brain Atlas API (run manually/nightly)",
+]

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+
+# Allen ABC Atlas on-disk cache (configurable via env var)
+.abc_atlas_cache/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/

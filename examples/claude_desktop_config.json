@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "allen-brain": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "/ABSOLUTE/PATH/TO/allen-brain-mcp",
+        "allen-brain-mcp"
+      ]
+    }
+  }
+}
