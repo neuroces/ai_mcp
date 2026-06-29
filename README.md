@@ -8,14 +8,47 @@ An [MCP](https://modelcontextprotocol.io) server that exposes the
 [Allen Institute for Brain Science](https://portal.brain-map.org/) data APIs to Claude
 (and any MCP client) as natural-language-callable tools — **no API key required**.
 
-Ask a neuroscience question in plain English; Claude answers using live Allen Institute
-data through three focused tools:
+Ask a neuroscience question in plain English; the LLM in your MCP client answers using
+live Allen Institute data through three focused tools:
 
 | Tool | Question it answers |
 | --- | --- |
 | `query_gene_expression` | *Where in the mouse brain is gene **Gabra1** expressed?* |
 | `search_connectivity` | *Where does **VISp** project to?* |
 | `get_cell_type_taxonomy` | *What GABAergic cell types are in the mouse brain?* |
+
+## Why an MCP server (instead of just pointing an LLM at the API)?
+
+You *could* hand an LLM the Allen API docs plus a generic HTTP tool and ask it to figure
+things out. In practice that is slow, expensive, and unreliable. The value of this server
+is the **encoded, tested domain expertise** that sits between a plain-English question and
+a correct, concise answer:
+
+- **The RMA query language is arcane.** Real queries look like
+  `model::StructureUnionize,rma::criteria,[section_data_set_id$eq...],rma::include,structure,rma::options[...]`.
+  An LLM improvising this hallucinates operators (`$eq` vs `$il`), misses the 50-row
+  default and 2000-row cap, and mishandles the pagination envelope. These tools issue
+  queries that are correct and covered by tests.
+- **Useful answers need multi-step chains and the right knobs.** "Where is gene X
+  expressed?" is three chained models (Gene → SectionDataSet → StructureUnionize) plus an
+  experiment choice (coronal vs sagittal). "Where does X project to?" only returns
+  meaningful targets once you filter to the standard *summary-structure set* — otherwise
+  the top result is literally `root` (the whole brain). That domain knowledge is baked in
+  here, not rediscovered (often incorrectly) on every call.
+- **The endpoints have sharp edges.** The connectivity service rejects large page sizes
+  and intermittently returns transient errors; the client encodes the workarounds and
+  retries. The cell-type taxonomy isn't even an HTTP API — it's an S3 dataset behind a
+  Python SDK with its own cache, which a fetch-only LLM cannot use at all.
+- **Names, not numeric IDs.** You say "hippocampus" or "VISp"; the server resolves that
+  against the cached Allen ontology, so the LLM never has to juggle structure IDs.
+- **Context-window discipline.** Tools return compact, ranked, typed summaries (top-N),
+  not 2000-row JSON dumps that blow the context window (and the token bill).
+- **Deterministic and reusable.** The same question yields the same correct call every
+  time and across every client — versus an LLM re-deriving (and re-breaking) the query
+  each session.
+
+In short, it converts *"the LLM might figure out the API"* into *"the LLM reliably calls a
+correct, summarized function."*
 
 ## Quickstart
 
@@ -29,9 +62,16 @@ uv sync --extra taxonomy      # also enable the ABC Atlas cell-type tool
 uv run allen-brain-mcp        # start the MCP server over stdio
 ```
 
-### Add to Claude Desktop
+### Connect a client (works with any MCP client)
 
-Edit `claude_desktop_config.json` (see [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)):
+This is a standard MCP server speaking JSON-RPC over **stdio**, so it is **not tied to a
+specific app** — any MCP-compatible client can use it: **Claude Desktop**, **Claude
+Code**, **Cursor**, **Cline**, or your own client built on the [`mcp`](https://github.com/modelcontextprotocol/python-sdk)
+SDK. You point the client at the `allen-brain-mcp` command; the client launches the server
+and discovers its tools automatically.
+
+Example for Claude Desktop's `claude_desktop_config.json`
+(see [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)):
 
 ```json
 {
@@ -44,9 +84,16 @@ Edit `claude_desktop_config.json` (see [`examples/claude_desktop_config.json`](e
 }
 ```
 
-Restart Claude Desktop, then ask: *"What tools does the allen-brain server expose?"*
-The `server_info` tool confirms the connection. More prompts in
-[`examples/sample_queries.md`](examples/sample_queries.md).
+The same `command`/`args` work in other clients (e.g. `claude mcp add` for Claude Code, or
+the MCP settings in Cursor/Cline). Restart or refresh the client, then ask:
+*"What tools does the allen-brain server expose?"* — the `server_info` tool confirms the
+connection. More prompts in [`examples/sample_queries.md`](examples/sample_queries.md).
+
+> **Do I need a client at all?** For normal use, yes — the server is the "hands" an MCP
+> client (and its LLM) calls; it doesn't include its own chat UI. For development you can
+> also call the tools directly as plain Python functions (see `src/allen_mcp/tools/`) or
+> drive the server programmatically with the `mcp` SDK's client, which is how the test
+> suite exercises it.
 
 ## The three tools
 
